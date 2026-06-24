@@ -16,3 +16,7 @@ ETL test here: ```./02_ETL_test.py```
 ### Task 3 – Data Modelling
 
 Data modelling ETL test here: ```./03_data_modelling_test.py```
+
+Gergely's comments:
+
+"While reviewing Task 3, I noticed the original setup required an importlib workaround because the file name started with a number. To prioritize clean architecture and long-term maintainability, I restructured the project. I moved the reusable data scripts into a modules directory and renamed them to follow standard Python conventions. This allows for standard, readable import statements and makes the system much easier to extend in the future."
