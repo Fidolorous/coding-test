@@ -130,30 +130,43 @@ def validate(original: pd.DataFrame, adjusted: pd.DataFrame, segment: str, growt
 
 
 def main() -> None:
-    # Set our core parameters
     segment = "Hardware"
     growth_rate = 0.10
 
-    # 1. Load the data
     forecast = _load_task1_forecast()
-    
-    # 2. Transform the data
     adjusted = rebalance_segment(forecast, segment, growth_rate)
 
-    # --- Print everything nicely to the terminal ---
     print("Original forecast:")
     print(forecast.round(3))
-    
     print(f"\nAdjusted forecast ({segment} +{growth_rate:.0%}, yearly totals fixed):")
     print(adjusted.round(3))
 
-    # Show a side-by-side comparison of the totals to visually prove they didn't change
     print("\nYearly totals (before vs after):")
     comparison = pd.DataFrame({"before": forecast.sum(), "after": adjusted.sum()})
+    comparison["change"] = (comparison["after"] - comparison["before"]).round(6)
     print(comparison.round(3))
+
+    # Per-segment movement: absolute amount shifted and % change, per year.
+    # The boosted segment is +growth_rate everywhere; the rest absorb it and so
+    # show small negative % changes that differ year to year.
+    abs_change = adjusted - forecast
+    pct_change = (abs_change / forecast) * 100
+
+    print(f"\nAbsolute change per segment per year (adjusted - original):")
+    print(abs_change.round(3))
+    print(f"\nPercent change per segment per year (%):")
+    print(pct_change.round(3))
+
+    print("\nSanity check - amount given to Hardware == amount taken from the rest (per year):")
+    redistribution = pd.DataFrame(
+        {
+            f"{segment} gained": abs_change.loc[segment],
+            "others released": -abs_change.drop(index=segment).sum(),
+        }
+    )
+    print(redistribution.round(6))
+
     print()
-    
-    # Run the strict mathematical tests
     validate(forecast, adjusted, segment, growth_rate)
 
 
